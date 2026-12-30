@@ -38,8 +38,8 @@ const ACTIONS = Object.freeze({
     'trunk_index trunk_name description trunk_type status out_of_service',
   ),
   listTrunkGroup: spec(
-    'trunk_group',
-    'trunk_group_index trunk_group_name group_index group_name members',
+    'trunk',
+    'group_index group_name trunk_type technology out_of_service users_num ldap_sync_enable',
   ),
   listInboundRoute: spec(
     'inbound_route',

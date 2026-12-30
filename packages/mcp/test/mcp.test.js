@@ -80,6 +80,12 @@ const testTransport = async (r) => {
         { trunk_index: 1, trunk_name: 'Trunk', secret: 'never-disclose' },
       ],
     });
+  if (r.action === 'listTrunkGroup')
+    return response({
+      trunk: [
+        { group_index: 2, group_name: 'Synthetic', username: 'never-disclose' },
+      ],
+    });
   if (r.action === 'listAnalogTrunk') return response({ analogtrunk: [] });
   if (
     r.action === 'listBridgedChannels' ||
@@ -186,6 +192,12 @@ test('explicit inbound index, validation and CDR aggregate only', async () => {
   assert.equal(stats.talkSeconds, 10);
   assert.ok(!JSON.stringify(stats).includes('5551234567'));
 });
+test('trunk groups use documented trunk response key', async () => {
+  assert.deepEqual((await call('list_trunk_groups')).rows, [
+    { group_index: 2, group_name: 'Synthetic' },
+  ]);
+});
+
 test('unsupported firmware and permission failures are errors, not fake empty data', async () => {
   const r = await mcp.callTool({ name: 'list_ring_groups', arguments: {} });
   assert.equal(r.isError, true);

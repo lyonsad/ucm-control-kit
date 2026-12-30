@@ -65,3 +65,14 @@ The synthetic suite checks tool registration, action/parameter enforcement,
 field projection, permissions, and aggregate call data. Real acceptance requires
 a dedicated account, validated certificate, and read-only tool calls to the live
 PBX. Never test write actions against actual equipment.
+
+### Hardware verification
+
+Read-only stdio queries were verified against UCM6301 firmware 1.0.35.20:
+system information, extensions and SIP settings, analog/SIP trunk inventories,
+trunk groups, inbound and outbound routes and outbound route details, queues,
+IVRs, paging group inventory/details, departments, IPC and Zero Config
+inventories, active channel counts, and aggregate CDR statistics. The device
+returned API permission-denied for digital trunks, ring groups, voicemail groups
+and conference lists under the restricted account; these are not verified.
+No household records, IPs, screenshots, or credentials are included.
