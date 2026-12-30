@@ -1,3 +1,5 @@
+> **Read-only MCP fork:** See [setup and security documentation](docs/read-only-mcp.md). This branch replaces the MCP entry point with a strictly read-only HTTPS implementation. The upstream CLI and voice examples below are not the read-only MCP and are not used for its deployment.
+
 <div align="center">
 
 <picture>
