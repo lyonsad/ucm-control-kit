@@ -63,6 +63,20 @@ const testTransport = async (r) => {
         },
       ],
     });
+  if (r.action === 'getOutboundRoute')
+    return response({
+      outbound_route: {
+        outbound_rt_index: 1,
+        members: 'group-1',
+        enable_wlist: 'yes',
+        password: 'never-disclose',
+        pin_sets_id: '2',
+      },
+      pattern: [{ match: '_1XXX', secret: 'never-disclose' }],
+      failover_outbound_data: [
+        { trunk_index: 3, strip: 1, password: 'never-disclose' },
+      ],
+    });
   if (r.action === 'listPaginggroup')
     return response({
       paginggroup: [
@@ -191,6 +205,15 @@ test('explicit inbound index, validation and CDR aggregate only', async () => {
   assert.equal(stats.calls, 1);
   assert.equal(stats.talkSeconds, 10);
   assert.ok(!JSON.stringify(stats).includes('5551234567'));
+});
+test('outbound route detail exposes safe source filters and failover metadata without passwords', async () => {
+  const r = (await call('outbound_route_settings', { route_index: '1' })).route;
+  assert.equal(r.members, 'group-1');
+  assert.deepEqual(r.pattern, [{ match: '_1XXX' }]);
+  assert.deepEqual(r.failover, [{ trunk_index: 3, strip: 1 }]);
+  assert.equal(r.failover_count, 1);
+  assert.equal(r.password_configured, true);
+  assert.equal(r.pin_set_configured, true);
 });
 test('trunk groups use documented trunk response key', async () => {
   assert.deepEqual((await call('list_trunk_groups')).rows, [

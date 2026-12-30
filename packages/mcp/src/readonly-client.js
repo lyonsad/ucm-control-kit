@@ -53,7 +53,7 @@ const ACTIONS = Object.freeze({
   ),
   getOutboundRoute: spec(
     'outbound_route',
-    'outbound_rt_index outbound_rt_name default_trunk_index permission sequence pattern out_of_service strip prepend enable_wlist time_mode',
+    'outbound_rt_index outbound_rt_name default_trunk_index permission sequence pattern out_of_service strip prepend enable_wlist time_mode members custom_member limitime',
     { members: DEST, pattern: 'match allow strip_prefix' },
   ),
   listRingGroup: spec(
@@ -329,7 +329,30 @@ export class ReadOnlyClient {
       throw new Error('Not a permitted detail action');
     const d = ACTIONS[action],
       res = await this.#query(action, params);
-    return project(d.key ? res[d.key] : res, d);
+    const raw = d.key ? res[d.key] : res;
+    const result = project(raw, d);
+    if (action === 'getOutboundRoute') {
+      const patterns = project(res, {
+        fields: [],
+        nested: { pattern: 'match allow strip_prefix outbound_rt_index' },
+      });
+      if (patterns.pattern) result.pattern = patterns.pattern;
+      if (Array.isArray(res.failover_outbound_data)) {
+        result.failover_count = res.failover_outbound_data.length;
+        result.failover = project(res, {
+          fields: [],
+          nested: {
+            failover_outbound_data:
+              'trunk_index failover_trunk_index default_trunk_index trunk_name strip prepend failover_strip failover_prepend sequence',
+          },
+        }).failover_outbound_data;
+      }
+      result.password_configured = Boolean(raw.password);
+      result.pin_set_configured = Boolean(
+        raw.pin_sets_id && raw.pin_sets_id !== '0',
+      );
+    }
+    return result;
   }
   async list(action, params = {}) {
     if (!hasAction(action) || !action.startsWith('list'))
